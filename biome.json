@@ -73,6 +73,12 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src-tauri/tauri.conf.json"],
+      "formatter": { "enabled": false }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {
