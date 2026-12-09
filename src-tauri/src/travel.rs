@@ -82,16 +82,65 @@ fn disable_broadcast_if_on(app: &AppHandle, state: &State<'_, AppState>) {
     }
 }
 
+/// Reads the clipboard and, when it holds a travel command in any accepted
+/// form, rewrites it as the canonical `/travel X,Y` that Ctrl+V will paste.
 fn read_validated_travel_command() -> Option<String> {
     let mut clipboard = arboard::Clipboard::new().ok()?;
     let raw = clipboard.get_text().ok()?;
-    let s = raw.trim();
-    let rest = s.strip_prefix("/travel ")?;
-    // No `.trim()` on the halves — `i32::from_str` rejects whitespace, so
-    // `/travel 4, -19` and `/travel  4,-19` both fail to parse here. Strict
-    // whole-match per the feature spec.
-    let (x, y) = rest.split_once(',')?;
-    x.parse::<i32>().ok()?;
-    y.parse::<i32>().ok()?;
-    Some(s.to_owned())
+    let command = parse_travel_command(&raw)?;
+    if raw != command && clipboard.set_text(command.clone()).is_err() {
+        return None;
+    }
+    Some(command)
+}
+
+/// Accepts `/travel X,Y`, `/travel X, Y` and `/travel X Y` (map-site copy
+/// buttons disagree on the separator); anything else is rejected.
+fn parse_travel_command(raw: &str) -> Option<String> {
+    let rest = raw.trim().strip_prefix("/travel")?;
+    if !rest.starts_with(char::is_whitespace) {
+        return None;
+    }
+    let mut parts = rest
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|p| !p.is_empty());
+    let x = parts.next()?.parse::<i32>().ok()?;
+    let y = parts.next()?.parse::<i32>().ok()?;
+    if parts.next().is_some() || rest.matches(',').count() > 1 {
+        return None;
+    }
+    Some(format!("/travel {x},{y}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_travel_command;
+
+    #[test]
+    fn accepts_comma_and_space_separators() {
+        for raw in [
+            "/travel 6,-19",
+            "/travel 6 -19",
+            "/travel 6, -19",
+            " /travel  6 , -19\r\n",
+        ] {
+            assert_eq!(parse_travel_command(raw).as_deref(), Some("/travel 6,-19"));
+        }
+    }
+
+    #[test]
+    fn rejects_malformed_input() {
+        for raw in [
+            "",
+            "/travel",
+            "/travel 6",
+            "/travel6,-19",
+            "/travel 6,,-19",
+            "/travel 6,-19,3",
+            "/travel a,b",
+            "hello /travel 6,-19",
+        ] {
+            assert_eq!(parse_travel_command(raw), None, "{raw:?}");
+        }
+    }
 }
