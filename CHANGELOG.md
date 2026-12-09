@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.13.0](https://github.com/tolkee/doclick/compare/v0.12.1...v0.13.0) (2026-12-09)
+
+
+### Features
+
+* broadcast every key while broadcast is on, gated by a settings toggle ([86b7d82](https://github.com/tolkee/doclick/commit/86b7d82d084b670f55894c168a90b3dd48535e18))
+* event-driven tracking, dispatch speed presets, window organizer ([82aadb1](https://github.com/tolkee/doclick/commit/82aadb101a6cd661971ca5665fc9fbcb136f3884))
+* prompt user to crown a meneur with a full-overlay CTA ([0863ac4](https://github.com/tolkee/doclick/commit/0863ac4aae6507b930ca90183c029b04f7f48478))
+* stack-only organizer, two-speed dispatch, shortcut-aware key broadcast ([84a89e5](https://github.com/tolkee/doclick/commit/84a89e5cd93a4acea8d9acd1489c3b7b5175af75))
+
+
+### Bug Fixes
+
+* accept space-separated coordinates in the /travel clipboard shortcut ([40ac394](https://github.com/tolkee/doclick/commit/40ac394ee5c877f3d0254c74ec77cec01eb662d4))
+* **deps:** refresh Cargo.lock to clear RUSTSEC advisories ([ff4f2f6](https://github.com/tolkee/doclick/commit/ff4f2f6999a18c740556fdc42086f7073705ef2d))
+* gate first state snapshot on config load so the overlay never paints at default size ([52a99b9](https://github.com/tolkee/doclick/commit/52a99b962bc62cfc5f4b933901b7b313646f2ab8))
+* never re-broadcast doclick-injected input; auto-stack on broadcast enable ([28f371d](https://github.com/tolkee/doclick/commit/28f371def2dbaab4732918273f2e728f1d53f53b))
+
 ## [0.12.1](https://github.com/tolkee/doclick/compare/v0.12.0...v0.12.1) (2026-05-14)
 
 
