@@ -7,6 +7,7 @@ mod commands;
 mod config;
 mod diagnostics;
 mod events;
+mod ganymede;
 mod hooks;
 mod shortcuts;
 mod state;

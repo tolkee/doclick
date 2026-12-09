@@ -283,7 +283,7 @@ pub fn run_action(app: &AppHandle, action: ShortcutAction) {
             let _ = commands::focus_main_character(state);
         }
         ShortcutAction::SendTravelCommand => {
-            crate::travel::run_travel_from_clipboard(&app_handle, state);
+            crate::travel::spawn_travel_from_clipboard(&app_handle);
         }
     }
 }
@@ -346,6 +346,11 @@ pub fn parse_shortcut(s: &str) -> Option<ParsedShortcut> {
         mods: mods_mouse,
         vk: vk_from_code(key),
     })
+}
+
+/// Virtual-key for a key token as written in accelerator strings ("E", "F5").
+pub(crate) fn vk_from_key_name(name: &str) -> Option<u32> {
+    vk_from_code(code_from_str(name)?)
 }
 
 fn vk_from_code(code: Code) -> Option<u32> {

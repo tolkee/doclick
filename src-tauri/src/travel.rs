@@ -1,12 +1,13 @@
 //! Reads `/travel X,Y` from the clipboard and submits it to the main
 //! character's Dofus window via Space → Ctrl+V → Enter.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_CONTROL, VK_RETURN, VK_SPACE, VK_V};
 
-use crate::broadcast::dispatcher::{send_key, send_key_combo};
+use crate::broadcast::dispatcher::{send_key, send_key_chord, send_key_combo};
 use crate::events::{BroadcastStatePayload, EVT_BROADCAST_STATE};
 use crate::state::{AppState, BroadcastReason};
 use crate::windows::focus::focus_window;
@@ -24,7 +25,43 @@ const CHAT_OPEN_DELAY: Duration = Duration::from_millis(80);
 /// an empty input.
 const POST_PASTE_DELAY: Duration = Duration::from_millis(30);
 
-pub fn run_travel_from_clipboard(app: &AppHandle, state: State<'_, AppState>) {
+/// Lets Dofus consume Enter before the Ganymède chord presses Ctrl/Shift,
+/// which would otherwise turn the submit into a modified Enter.
+const PRE_GANYMEDE_DELAY: Duration = Duration::from_millis(50);
+
+static TRAVEL_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+
+struct InFlightGuard;
+
+impl Drop for InFlightGuard {
+    fn drop(&mut self) {
+        TRAVEL_IN_FLIGHT.store(false, Ordering::Release);
+    }
+}
+
+/// Runs the travel sequence on its own thread. It sleeps ~250ms and may be
+/// triggered from the LL mouse hook, which Windows silently unhooks if a
+/// callback outlives `LowLevelHooksTimeout`. Presses during a running
+/// sequence are dropped so two sequences never interleave their keys.
+pub fn spawn_travel_from_clipboard(app: &AppHandle) {
+    if TRAVEL_IN_FLIGHT.swap(true, Ordering::AcqRel) {
+        tracing::debug!("travel: previous sequence still running, ignored");
+        return;
+    }
+    let app = app.clone();
+    let spawned = std::thread::Builder::new()
+        .name("doclick-travel".into())
+        .spawn(move || {
+            let _guard = InFlightGuard;
+            run_travel_from_clipboard(&app, app.state::<AppState>());
+        });
+    if let Err(err) = spawned {
+        TRAVEL_IN_FLIGHT.store(false, Ordering::Release);
+        tracing::warn!(?err, "travel: could not spawn worker thread");
+    }
+}
+
+fn run_travel_from_clipboard(app: &AppHandle, state: State<'_, AppState>) {
     let Some(_command) = read_validated_travel_command() else {
         tracing::debug!("travel: clipboard does not contain a valid /travel command");
         return;
@@ -61,6 +98,26 @@ pub fn run_travel_from_clipboard(app: &AppHandle, state: State<'_, AppState>) {
 
     if !send_key(VK_RETURN.0 as u32) {
         tracing::warn!("travel: SendInput rejected Enter");
+        return;
+    }
+
+    if state.read().shortcuts.ganymede_next_step_after_travel {
+        advance_ganymede_step();
+    }
+}
+
+fn advance_ganymede_step() {
+    if !crate::ganymede::is_running() {
+        tracing::debug!("travel: Ganymède not running, next step skipped");
+        return;
+    }
+    let Some(chord) = crate::ganymede::next_step_chord() else {
+        tracing::warn!("travel: Ganymède next-step hotkey not found in its config");
+        return;
+    };
+    std::thread::sleep(PRE_GANYMEDE_DELAY);
+    if !send_key_chord(&chord.modifiers, chord.key) {
+        tracing::warn!("travel: SendInput rejected Ganymède next-step chord");
     }
 }
 

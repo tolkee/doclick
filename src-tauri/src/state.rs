@@ -140,6 +140,8 @@ pub struct ShortcutBindings {
     /// Reads `/travel X,Y` from the clipboard, focuses the main character's
     /// window, and submits the command via Space → Ctrl+V → Enter.
     pub send_travel_command: Option<String>,
+    /// After a submitted `/travel`, fire Ganymède's "next step" hotkey.
+    pub ganymede_next_step_after_travel: bool,
 }
 
 impl ShortcutBindings {

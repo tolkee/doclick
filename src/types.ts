@@ -44,6 +44,7 @@ export interface ShortcutBindings {
   focus_prev: string | null;
   focus_main: string | null;
   send_travel_command: string | null;
+  ganymede_next_step_after_travel: boolean;
 }
 
 export const EMPTY_SHORTCUT_BINDINGS: ShortcutBindings = {
@@ -56,6 +57,7 @@ export const EMPTY_SHORTCUT_BINDINGS: ShortcutBindings = {
   focus_prev: null,
   focus_main: null,
   send_travel_command: null,
+  ganymede_next_step_after_travel: false,
 };
 
 export interface OverlaySizes {

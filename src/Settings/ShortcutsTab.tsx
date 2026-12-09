@@ -1,8 +1,14 @@
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import { useDoclickStore } from "../store/useDoclickStore";
 import type { ShortcutBindings } from "../types";
 import { HotkeyInput } from "./HotkeyInput";
 
-const GLOBAL_ROWS: { key: keyof Omit<ShortcutBindings, "focus_char">; label: string }[] = [
+type AcceleratorField = keyof Omit<
+  ShortcutBindings,
+  "focus_char" | "ganymede_next_step_after_travel"
+>;
+
+const GLOBAL_ROWS: { key: AcceleratorField; label: string }[] = [
   { key: "toggle_broadcast", label: "Activer/désactiver le broadcast" },
   { key: "open_settings", label: "Ouvrir les paramètres" },
   { key: "close_app", label: "Fermer l'application" },
@@ -10,7 +16,7 @@ const GLOBAL_ROWS: { key: keyof Omit<ShortcutBindings, "focus_char">; label: str
   { key: "send_travel_command", label: "Envoyer /travel du presse-papiers" },
 ];
 
-const NAV_ROWS: { key: keyof Omit<ShortcutBindings, "focus_char">; label: string }[] = [
+const NAV_ROWS: { key: AcceleratorField; label: string }[] = [
   { key: "focus_next", label: "Personnage suivant" },
   { key: "focus_prev", label: "Personnage précédent" },
   { key: "focus_main", label: "Personnage principal" },
@@ -22,10 +28,7 @@ export function ShortcutsTab() {
   const panicHotkey = useDoclickStore((s) => s.panicHotkey);
   const setPanicHotkey = useDoclickStore((s) => s.setPanicHotkey);
 
-  const updateField = async (
-    field: keyof Omit<ShortcutBindings, "focus_char">,
-    value: string | null,
-  ) => {
+  const updateField = async (field: AcceleratorField, value: string | null) => {
     await setShortcuts({ ...shortcuts, [field]: value });
   };
 
@@ -45,6 +48,18 @@ export function ShortcutsTab() {
               <HotkeyInput value={shortcuts[row.key]} onChange={(v) => updateField(row.key, v)} />
             </Row>
           ))}
+          <Row label="Après /travel, étape suivante sur Ganymède">
+            <ToggleGroup
+              type="single"
+              value={shortcuts.ganymede_next_step_after_travel ? "on" : "off"}
+              onValueChange={(v) =>
+                v && setShortcuts({ ...shortcuts, ganymede_next_step_after_travel: v === "on" })
+              }
+            >
+              <ToggleGroupItem value="on">Activé</ToggleGroupItem>
+              <ToggleGroupItem value="off">Désactivé</ToggleGroupItem>
+            </ToggleGroup>
+          </Row>
           <Row label="Raccourci panique">
             <HotkeyInput value={panicHotkey || null} onChange={(v) => setPanicHotkey(v ?? "")} />
           </Row>
