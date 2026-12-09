@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/tolkee/doclick/compare/v0.13.0...v0.13.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** sync Tauri npm packages with the Rust crates ([c06b260](https://github.com/tolkee/doclick/commit/c06b260990d24c10fda2582d7bcfb7436e6507eb))
+
 ## [0.13.0](https://github.com/tolkee/doclick/compare/v0.12.1...v0.13.0) (2026-12-09)
 
 
