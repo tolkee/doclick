@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/tolkee/doclick/compare/v0.13.1...v0.14.0) (2026-12-09)
+
+
+### Features
+
+* advance the Ganymède guide after the /travel shortcut ([a2d694c](https://github.com/tolkee/doclick/commit/a2d694c4646d6a8edda8135bdbcc381fce21670f))
+
 ## [0.13.1](https://github.com/tolkee/doclick/compare/v0.13.0...v0.13.1) (2026-12-09)
 
 
